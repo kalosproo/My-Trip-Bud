@@ -55,6 +55,42 @@ service cloud.firestore {
       }
       allow update: if signedIn() && (joining() || savingsChange());
 
+      function parentTrip() {
+        return get(/databases/$(database)/documents/trips/$(tripId)).data;
+      }
+
+      function owner(trip) {
+        return member(trip) && trip.createdBy == request.auth.uid;
+      }
+
+      match /planning/schedule {
+        function validDate() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['targetDate']) && data.targetDate is timestamp
+            && data.targetDate >= timestamp.date(2000, 1, 1)
+            && data.targetDate < timestamp.date(2200, 1, 1);
+        }
+        allow get: if member(parentTrip());
+        allow create, update: if owner(parentTrip()) && validDate();
+        allow delete: if owner(parentTrip());
+      }
+
+      match /checklist/{itemId} {
+        allow read: if member(parentTrip());
+        allow create: if member(parentTrip())
+          && request.resource.data.keys().hasOnly(['text', 'done', 'createdBy', 'createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120
+          && request.resource.data.done == false
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow update: if member(parentTrip())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+          && request.resource.data.done is bool;
+        allow delete: if member(parentTrip())
+          && (resource.data.createdBy == request.auth.uid || owner(parentTrip()));
+      }
+
       match /savingsLog/{entryId} {
         function trip() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
         function validEntry() {

@@ -11,6 +11,11 @@ import TripDashboard from "../src/app/trip/[tripId]/page";
 import { useGoalCelebration } from "../src/lib/useGoalCelebration";
 import { splitGoal, validateAmount } from "../src/lib/money";
 
+vi.mock("../src/lib/planner", () => ({
+  watchChecklist: (_id: string, onItems: (items: unknown[]) => void) => { onItems([]); return vi.fn(); },
+  watchTargetDate: (_id: string, onDate: (date: string) => void) => { onDate(""); return vi.fn(); },
+}));
+
 const mocks = vi.hoisted(() => ({
   auth: { user: { uid: "alice" }, loading: false },
   watchTrip: vi.fn(), watchUserTrips: vi.fn(), watchSavingsLog: vi.fn(), joinTrip: vi.fn(),

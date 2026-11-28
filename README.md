@@ -29,6 +29,11 @@ npx firebase login
 npx firebase deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID
 ```
 
+The planner uses `trips/{tripId}/planning/schedule` and
+`trips/{tripId}/checklist/{itemId}`. Deploy the checked-in rules before releasing
+the planner. The added rules work with existing trip and savings documents.
+No data migration, composite index, or new Firebase environment variable is needed.
+
 The old client writes totals separately and is incompatible with these rules.
 Deploy the new client and rules in a coordinated release, then ask users with
 old tabs to reload. A temporary permission error during that switch can be retried.
@@ -65,6 +70,10 @@ Open in browser hint for invitations opened inside messaging apps.
 - `/trip/[tripId]`: members see live progress and can add, edit or delete their
   own entries. In team funds, filter activity to show just your own entries.
   Signed-in invitees automatically join team trips before the log loads.
+- Trip owners can set a target date. Members see a weekly savings estimate
+  based on the amount remaining and the number of days until the target.
+- Members can add and check off trip tasks. Authors and trip owners can remove them.
+- Export the visible savings activity as CSV, including the active contributor filter.
 - Sharing uses the device share sheet, then clipboard, then a selectable URL.
 - Amounts are positive whole rupees, up to ₹1,000,000,000 per entry or goal.
   Team shares use whole-rupee division; remaining rupees are assigned by sorted

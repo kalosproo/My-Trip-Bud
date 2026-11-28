@@ -24,7 +24,7 @@ function TripCard({ trip, saved }: { trip: Trip; saved: number }) {
     <h3>{trip.name}</h3>
     <div className="card-top text-sm"><strong>{money.format(saved)}</strong><span>{progress}%</span></div>
     <progress aria-label={`Savings progress for ${trip.name}`} max={100} value={progress} />
-    <p className="text-sm muted">{money.format(trip.goalAmount)} goal</p>
+    <p className="text-sm muted">{saved >= trip.goalAmount ? "Goal reached" : `${money.format(trip.goalAmount - saved)} left to save`}</p>
   </Link>;
 }
 
@@ -57,8 +57,8 @@ function FundsDashboard({ uid }: { uid: string }) {
   return <main className="workspace-shell">
     <section className="travel-hero">
       <div>
-        <h1>Your trip funds</h1>
-        <p>Set a goal for your next getaway and see how close you are.</p>
+        <h1>Make the trip happen.</h1>
+        <p>See what you’ve saved, what’s left, and what’s ready to book.</p>
         <Link href="/create" className="action hero-action">+ New trip fund</Link>
       </div>
     </section>
