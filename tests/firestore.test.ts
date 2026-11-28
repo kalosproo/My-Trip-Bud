@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, getDoc, getDocs, collection, query, where, updateDoc, setDoc, deleteDoc, writeBatch, serverTimestamp, increment, type Firestore } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, where, updateDoc, setDoc, deleteDoc, writeBatch, serverTimestamp, increment, Timestamp, type Firestore } from "firebase/firestore";
 import { createTrip, joinTrip, addSavingsEntry, updateSavingsEntry, deleteSavingsEntry } from "../src/lib/trip-store";
 
 let env: RulesTestEnvironment;
@@ -109,5 +109,44 @@ describe("savings and access rules", () => {
     await assertFails(updateDoc(tripRef(b, id), {
       memberUids: ["bob"], members: { bob: { ...bob, totalSaved: 0 } },
     }));
+  });
+});
+
+describe("trip planning permissions", () => {
+  it("lets only the owner set a valid target date and only members read it", async () => {
+    const db = asUser("alice");
+    const id = await createTrip(db, "Goa", 1000, alice, "team");
+    const schedule = (client: Firestore) => doc(client, "trips", id, "planning", "schedule");
+    const date = { targetDate: Timestamp.fromDate(new Date("2027-03-01T00:00:00Z")) };
+    const other = asUser("bob");
+
+    await assertFails(setDoc(schedule(db), { targetDate: "2027-03-01" }));
+    await assertFails(setDoc(schedule(db), { ...date, extra: true }));
+    await assertSucceeds(setDoc(schedule(db), date));
+    await assertFails(getDoc(schedule(other)));
+    await joinTrip(other, id, bob);
+    await assertSucceeds(getDoc(schedule(other)));
+    await assertFails(setDoc(schedule(other), date));
+    await assertFails(deleteDoc(schedule(other)));
+    await assertSucceeds(deleteDoc(schedule(db)));
+  });
+
+  it("lets members check items off while protecting authorship and deletion", async () => {
+    const db = asUser("alice");
+    const id = await createTrip(db, "Goa", 1000, alice, "team");
+    const other = asUser("bob");
+    const item = (client: Firestore) => doc(client, "trips", id, "checklist", "train");
+    const data = { text: "Book the train", done: false, createdBy: "alice", createdAt: serverTimestamp() };
+
+    await assertFails(setDoc(item(other), { ...data, createdBy: "bob" }));
+    await assertFails(setDoc(item(db), { ...data, createdBy: "bob" }));
+    await assertSucceeds(setDoc(item(db), data));
+    await assertFails(getDoc(item(other)));
+    await joinTrip(other, id, bob);
+    await assertSucceeds(getDocs(collection(other, "trips", id, "checklist")));
+    await assertSucceeds(updateDoc(item(other), { done: true }));
+    await assertFails(updateDoc(item(other), { text: "Changed" }));
+    await assertFails(deleteDoc(item(other)));
+    await assertSucceeds(deleteDoc(item(db)));
   });
 });

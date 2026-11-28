@@ -18,6 +18,8 @@ import {
   type Trip,
   type SavingsEntry,
 } from "@/lib/firebase";
+import TripPlanner from "@/components/TripPlanner";
+import { downloadSavings } from "@/lib/savings-csv";
 import ProgressBar from "@/components/ProgressBar";
 import MemberCard from "@/components/MemberCard";
 import AddSavingsForm from "@/components/AddSavingsForm";
@@ -115,18 +117,21 @@ function TripView({ tripId, user }: { tripId: string; user: User }) {
   return (
     <main className="workspace-shell">
       <Link href="/" className="back-link">← Your funds</Link>
-      <header className="trip-heading">
+      <header className="trip-heading trip-cover">
         <div className="min-w-0">
           <span className="tag">{trip.mode === "team" ? "With friends" : "Solo fund"}</span>
           <h1>{trip.name}</h1>
         </div>
-        {trip.mode === "team" && <button type="button" className="filter" onClick={copyInviteLink}>Share invite link</button>}
+        {trip.mode === "team" && <button type="button" className="action hero-action trip-invite" onClick={copyInviteLink}>Share invite link</button>}
       </header>
       {shareStatus && <p role="status" className="text-sm mb-4">{shareStatus}</p>}
       {manualLink && <input aria-label="Invite link" readOnly value={manualLink}
         onFocus={(event) => event.target.select()} className="field mb-4 w-full" />}
 
-      <div className="trip-grid">
+      <nav className="trip-links" aria-label="Trip sections">
+        <a href="#fund">Savings</a><a href="#log">Activity</a><a href="#plan">Trip plan</a>
+      </nav>
+      <div className="trip-grid" id="fund">
         <div className="trip-column">
           <section className="surface detail-panel" aria-labelledby="progress-heading">
             <h2 id="progress-heading">Savings overview</h2>
@@ -149,7 +154,11 @@ function TripView({ tripId, user }: { tripId: string; user: User }) {
         </div>
 
         <section id="log" className="surface detail-panel">
-          <h2>Savings activity</h2>
+          <div className="card-top">
+            <h2>Savings activity</h2>
+            <button type="button" className="filter" disabled={logLoading || !!logError || !visibleEntries.length}
+              onClick={() => downloadSavings(visibleEntries)}>Export CSV</button>
+          </div>
           {trip.mode === "team" && <div className="filter-row" role="group" aria-label="Filter savings activity">
             <button type="button" className="filter" aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everyone</button>
             <button type="button" className="filter" aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>Only me</button>
@@ -166,6 +175,8 @@ function TripView({ tripId, user }: { tripId: string; user: User }) {
           </div>
         </section>
       </div>
+
+      <TripPlanner tripId={tripId} uid={user.uid} isOwner={trip.createdBy === user.uid} remaining={remaining} />
 
       {celebrate && <Celebration message={`₹${trip.goalAmount.toLocaleString("en-IN")} reached!`} onClose={closeCelebration} />}
     </main>
