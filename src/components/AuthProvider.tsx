@@ -38,9 +38,16 @@ export function useAuth() {
 
 export function SignInPrompt() {
   const { signIn, busy } = useAuth();
-  return <main className="max-w-lg mx-auto px-4 py-24 text-center space-y-4">
-    <h1 className="font-display text-2xl">Sign in to your trip fund</h1>
-    <button onClick={signIn} disabled={busy} className="rounded-full bg-ink dark:bg-bone text-bone dark:text-ink px-6 py-3 disabled:opacity-50">{busy ? "Signing in…" : "Continue with Google"}</button>
-    <p className="text-sm text-slate dark:text-bone/70">Opening an invite in WhatsApp or Instagram? Choose Open in browser if sign-in fails.</p>
+  return <main className="workspace-shell">
+    <section className="travel-hero sign-in-hero">
+      <div>
+        <h1>Save for your next getaway</h1>
+        <p>Set a savings goal, invite friends, and track every contribution in one place.</p>
+        <button onClick={signIn} disabled={busy} className="action hero-action">
+          {busy ? "Signing in…" : "Continue with Google"}
+        </button>
+      </div>
+    </section>
+    <p className="muted sign-in-help">Opening an invite in WhatsApp or Instagram? Choose Open in browser if sign-in fails.</p>
   </main>;
 }

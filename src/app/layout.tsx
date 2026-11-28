@@ -38,9 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${display.variable} ${sans.variable} font-sans relative min-h-[100dvh] w-full overflow-x-hidden bg-bone dark:bg-ink transition-colors duration-300`}
+        className={`${display.variable} ${sans.variable} font-sans relative min-h-[100dvh]`}
       >
-        <div className="grain" />
         <AuthProvider>
           <AppHeader />
           <div className="relative z-10">{children}</div>

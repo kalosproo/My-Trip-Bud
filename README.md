@@ -60,10 +60,11 @@ Open in browser hint for invitations opened inside messaging apps.
 
 ## App flow
 
-- `/`: sign in and see every trip you created or joined.
+- `/`: see your total contributions and goal counts, then search or filter the trips you created or joined.
 - `/create`: choose Just me or With friends, then enter a name and savings goal.
 - `/trip/[tripId]`: members see live progress and can add, edit or delete their
-  own entries. Signed-in invitees automatically join team trips before the log loads.
+  own entries. In team funds, filter activity to show just your own entries.
+  Signed-in invitees automatically join team trips before the log loads.
 - Sharing uses the device share sheet, then clipboard, then a selectable URL.
 - Amounts are positive whole rupees, up to ₹1,000,000,000 per entry or goal.
   Team shares use whole-rupee division; remaining rupees are assigned by sorted

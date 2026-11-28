@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createTrip } from "@/lib/firebase";
@@ -14,8 +15,6 @@ export default function CreateTrip() {
   const [mode, setMode] = useState<"individual" | "team">("team");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-
-
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,76 +31,37 @@ export default function CreateTrip() {
   if (loading) return <p role="status" className="text-center py-24">Loading your account…</p>;
   if (!user) return <SignInPrompt />;
 
-  return (
-    <main className="min-h-[100dvh] w-full flex items-center justify-center px-4 py-16 sm:py-24">
-      <form
-        onSubmit={submit}
-        className="w-full max-w-sm rounded-[2rem] bg-black/5 dark:bg-white/10 p-2 ring-1 ring-black/5 dark:ring-white/10 transition-colors duration-300"
-      >
-        <div className="rounded-[calc(2rem-0.5rem)] bg-white dark:bg-panel shadow-inset-soft dark:shadow-inset-soft-dark p-5 sm:p-6 flex flex-col gap-4 transition-colors duration-300">
-          <h1 className="font-display text-2xl text-ink dark:text-bone transition-colors duration-300">New trip fund</h1>
-
-          <div className="flex gap-2 rounded-full bg-black/5 dark:bg-white/10 p-1 transition-colors duration-300">
-            <button
-              type="button"
-              aria-pressed={mode === "individual"}
-              onClick={() => setMode("individual")}
-              className={`flex-1 rounded-full py-2.5 sm:py-2 text-xs font-medium transition-colors duration-300 ease-fluid ${
-                mode === "individual" ? "bg-ink dark:bg-bone text-bone dark:text-ink" : "text-slate dark:text-bone/60"
-              }`}
-            >
-              Just me
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "team"}
-              onClick={() => setMode("team")}
-              className={`flex-1 rounded-full py-2.5 sm:py-2 text-xs font-medium transition-colors duration-300 ease-fluid ${
-                mode === "team" ? "bg-ink dark:bg-bone text-bone dark:text-ink" : "text-slate dark:text-bone/60"
-              }`}
-            >
-              With friends
-            </button>
-          </div>
-          <p className="text-xs text-slate dark:text-bone/60 -mt-2 transition-colors duration-300">
-            {mode === "individual"
-              ? "A private fund just for you — no invite link."
-              : "You'll get a link to invite friends after this."}
-          </p>
-
-          <input
-            type="text"
-            aria-label="Trip name"
-            maxLength={120}
-            placeholder="Trip name (e.g. Goa 2027)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-full bg-black/5 dark:bg-white/10 px-4 py-3 text-base sm:text-sm text-ink dark:text-bone outline-none focus:ring-2 focus:ring-accent transition-colors duration-300"
-            required
-          />
-          <input
-            type="number"
-            min="1"
-            max="1000000000"
-            step="1"
-            aria-label="Goal amount in rupees"
-            inputMode="decimal"
-            placeholder="₹ total goal amount"
-            value={goal}
-            onChange={(e) => setGoal(e.target.value)}
-            className="w-full rounded-full bg-black/5 dark:bg-white/10 px-4 py-3 text-base sm:text-sm text-ink dark:text-bone outline-none focus:ring-2 focus:ring-accent transition-colors duration-300"
-            required
-          />
-          {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-full bg-ink dark:bg-bone px-6 py-3.5 sm:py-3 text-sm font-medium text-bone dark:text-ink transition-all duration-300 ease-fluid active:scale-[0.98] disabled:opacity-50"
-          >
-            {busy ? "Creating…" : "Create fund"}
-          </button>
+  return <main className="workspace-shell create-layout">
+    <section className="create-intro">
+      <Link href="/" className="back-link">← Your funds</Link>
+      <h1>New trip fund</h1>
+      <p className="muted">Give your trip a name and set a savings goal in rupees.</p>
+    </section>
+    <form onSubmit={submit} className="surface create-form">
+      <fieldset className="mode-picker">
+        <legend>Who’s saving?</legend>
+        <div className="mode-options">
+          <label className="mode-option">
+            <input type="radio" name="mode" checked={mode === "individual"} onChange={() => setMode("individual")} />
+            <span><strong>Just me</strong><small>Keep your fund private.</small></span>
+          </label>
+          <label className="mode-option">
+            <input type="radio" name="mode" checked={mode === "team"} onChange={() => setMode("team")} />
+            <span><strong>With friends</strong><small>Share an invite link after creating the fund.</small></span>
+          </label>
         </div>
-      </form>
-    </main>
-  );
+      </fieldset>
+      <label className="field-label">Trip name
+        <input className="field" maxLength={120} placeholder="e.g. Goa 2027" value={name}
+          onChange={(event) => setName(event.target.value)} required />
+      </label>
+      <label className="field-label">Goal amount in rupees
+        <input className="field" type="number" min={1} max={1000000000} step={1}
+          inputMode="numeric" placeholder="e.g. 25000" value={goal}
+          onChange={(event) => setGoal(event.target.value)} required />
+      </label>
+      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      <button type="submit" disabled={busy} className="action">{busy ? "Creating…" : "Create fund"}</button>
+    </form>
+  </main>;
 }
