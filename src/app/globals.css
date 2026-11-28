@@ -2,36 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  background-color: #fafafa;
-  color: #18181b;
+:root {
+  color-scheme: light;
+  --canvas: #f4f6f1;
+  --surface: #fff;
+  --ink: #172c25;
+  --muted: #51655c;
+  --line: #dce5dd;
+  --accent: #155d48;
+  --on-accent: #fff;
+  --tint: #e4f1e8;
 }
 
-html.dark,
-html.dark body {
-  background-color: #18181b;
-  color: #fafafa;
+html.dark {
+  color-scheme: dark;
+  --canvas: #101b17;
+  --surface: #182720;
+  --ink: #ecf6ef;
+  --muted: #b3c8bb;
+  --line: #33493e;
+  --accent: #a3dfba;
+  --on-accent: #10271b;
+  --tint: #294538;
 }
 
-/* fixed, pointer-events-none grain overlay for a physical paper feel */
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+body { background: var(--canvas); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.workspace-shell, .header-inner, .header-alert { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.workspace-shell { padding-block: 30px 64px; }
+.app-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 12px; }
+.header-alert { padding-bottom: 10px; overflow-wrap: anywhere; }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.04em; }
+.wordmark-icon { display: grid; place-items: center; width: 31px; aspect-ratio: 1; border-radius: 9px; background: var(--accent); color: var(--on-accent); }
+.muted { color: var(--muted); }
+.surface { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.travel-hero {
+  display: flex;
+  align-items: center;
+  min-height: 290px;
+  padding: clamp(24px, 5vw, 60px);
+  border-radius: 24px;
+  color: #fff;
+  background: linear-gradient(90deg, #102c22 0%, rgba(16, 44, 34, .92) 35%, rgba(16, 44, 34, .25) 100%),
+    #234f3f url("/alpine-fund.webp") center 54% / cover no-repeat;
 }
-
-html.dark .grain {
-  opacity: 0.05;
+.travel-hero > div { max-width: 600px; }
+.workspace-shell h1 { font-family: var(--font-display), Georgia, serif; font-size: clamp(2.1rem, 5.3vw, 4rem); line-height: 1.04; overflow-wrap: anywhere; }
+.travel-hero p { color: #e2eee7; max-width: 37ch; margin-top: 14px; line-height: 1.6; }
+.sign-in-hero { min-height: 425px; }
+.sign-in-help { margin-top: 20px; font-size: .875rem; }
+.action, .filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  font-size: .875rem;
+  font-weight: 700;
+  text-align: center;
 }
-html {
-  scroll-behavior: smooth;
+.action { background: var(--accent); color: var(--on-accent); }
+.action:hover:not(:disabled) { opacity: .88; }
+.action:disabled { opacity: .55; cursor: wait; }
+.hero-action { margin-top: 24px; background: #d8f3aa; color: #172c25; outline-color: #fff; }
+.filter { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.filter:hover, .filter[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
+.filter[aria-pressed="true"] { border-color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 18px 0; }
+.stats > div { padding: 18px clamp(12px, 3vw, 26px); }
+.stats > div + div { border-inline-start: 1px solid var(--line); }
+.stats dt, .detail-stats dt { color: var(--muted); font-size: .825rem; }
+.stats dd, .detail-stats dd { margin-top: 4px; font-weight: 700; overflow-wrap: anywhere; }
+.stats dd { font-size: clamp(1rem, 3vw, 1.7rem); }
+.funds-section { margin-top: 34px; }
+.section-heading, .trip-heading, .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.section-heading { flex-wrap: wrap; margin-bottom: 12px; }
+.workspace-shell h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; }
+.field { min-width: 0; min-height: 44px; padding: 9px 12px; color: var(--ink); background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; }
+.field::placeholder { color: var(--muted); }
+.search-field { max-width: 100%; background: var(--surface); }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.fund-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr)); gap: 14px; }
+.trip-card { padding: 19px; display: flex; flex-direction: column; gap: 8px; }
+.trip-card:hover { border-color: var(--accent); }
+.trip-card h3 { margin-block: 5px 8px; font-size: 1.14rem; font-weight: 700; overflow-wrap: anywhere; }
+.tag { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: .75rem; font-weight: 700; color: var(--accent); background: var(--tint); }
+.trip-card progress { display: block; inline-size: 100%; block-size: 8px; border: 0; border-radius: 10px; overflow: hidden; background: var(--tint); accent-color: var(--accent); }
+.trip-card progress::-webkit-progress-bar { background: var(--tint); }
+.trip-card progress::-webkit-progress-value { background: var(--accent); }
+.trip-card progress::-moz-progress-bar { background: var(--accent); }
+.empty-state { padding: 24px; }
+.empty-state .action { margin-top: 12px; }
+.back-link { display: inline-block; margin-bottom: 18px; color: var(--accent); font-size: .875rem; font-weight: 700; }
+.create-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(20px, 5vw, 70px); padding-top: 56px; }
+.create-intro p { margin-top: 12px; }
+.create-form { display: grid; gap: 20px; padding: clamp(16px, 4vw, 32px); }
+.field-label { display: grid; gap: 7px; font-size: .875rem; font-weight: 700; }
+.field-label input { font-size: 1rem; font-weight: 400; }
+.mode-picker { min-width: 0; }
+.mode-picker legend { margin-bottom: 8px; font-size: .875rem; font-weight: 700; }
+.mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mode-option { display: flex; align-items: flex-start; gap: 8px; padding: 12px; background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.mode-option:has(:checked) { background: var(--tint); border-color: var(--accent); }
+.mode-option input { margin-top: 4px; accent-color: var(--accent); }
+.mode-option small { display: block; margin-top: 4px; color: var(--muted); }
+.trip-heading { flex-wrap: wrap; margin-bottom: 22px; }
+.trip-heading h1 { margin-top: 9px; }
+.trip-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.trip-column { display: grid; gap: 16px; min-width: 0; }
+.detail-panel { display: grid; gap: 15px; min-width: 0; padding: clamp(14px, 2.5vw, 24px); }
+.detail-panel .filter-row { margin-bottom: 0; }
+.fund-progress { padding: 12px; border-radius: 12px; background: var(--canvas); }
+.progress-fill { background: var(--accent); }
+.detail-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.savings-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.savings-amount { width: 8rem; }
+.savings-note { flex: 1 1 9rem; }
+.savings-form .action { width: 100%; }
+@media (max-width: 680px) {
+  .workspace-shell, .header-inner, .header-alert { width: calc(100% - 28px); }
+  .workspace-shell { padding-top: 20px; }
+  .trip-grid, .create-layout { grid-template-columns: minmax(0, 1fr); }
+  .travel-hero { min-height: 265px; }
+  .sign-in-hero { min-height: 360px; }
 }
-
+@media (max-width: 370px) {
+  .mode-options { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

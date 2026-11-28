@@ -22,7 +22,6 @@ import ProgressBar from "@/components/ProgressBar";
 import MemberCard from "@/components/MemberCard";
 import AddSavingsForm from "@/components/AddSavingsForm";
 import LogEntry from "@/components/LogEntry";
-import TripIllustration from "@/components/TripIllustration";
 import Celebration from "@/components/Celebration";
 
 export default function TripDashboard({ params }: { params: { tripId: string } }) {
@@ -43,6 +42,7 @@ function TripView({ tripId, user }: { tripId: string; user: User }) {
   const [retry, setRetry] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
   const [manualLink, setManualLink] = useState("");
+  const [mineOnly, setMineOnly] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const isMember = !!trip?.memberUids.includes(user.uid);
 
@@ -109,127 +109,65 @@ function TripView({ tripId, user }: { tripId: string; user: User }) {
   </main>;
 
   const me = trip.members[user.uid];
+  const visibleEntries = mineOnly && trip.mode === "team" ? log.filter((entry) => entry.uid === user.uid) : log;
+  const remaining = Math.max(0, trip.goalAmount - totalSaved);
 
   return (
-    <>
-      <main className="min-h-[100dvh] w-full px-4 pt-8 pb-28 sm:pb-24 max-w-lg mx-auto flex flex-col gap-5 sm:gap-6">
-        <header className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="inline-block rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-black/5 dark:bg-white/10 text-slate dark:text-bone/70 mb-3 transition-colors duration-300">
-              {trip.mode === "individual" ? "Solo fund" : "Trip fund"}
-            </span>
-            <h1 className="font-display text-2xl sm:text-3xl text-ink dark:text-bone break-words transition-colors duration-300">
-              {trip.name}
-            </h1>
-            <p className="text-slate dark:text-bone/70 text-sm mt-1 transition-colors duration-300">
-              {trip.mode === "team" ? `${members.length} friend${members.length === 1 ? "" : "s"} · ` : ""}
-              1 goal · ₹{trip.goalAmount.toLocaleString("en-IN")}
-            </p>
-          </div>
-          <TripIllustration className="w-16 h-12 text-ink/60 dark:text-bone/40 shrink-0 hidden sm:block" />
-        </header>
+    <main className="workspace-shell">
+      <Link href="/" className="back-link">← Your funds</Link>
+      <header className="trip-heading">
+        <div className="min-w-0">
+          <span className="tag">{trip.mode === "team" ? "With friends" : "Solo fund"}</span>
+          <h1>{trip.name}</h1>
+        </div>
+        {trip.mode === "team" && <button type="button" className="filter" onClick={copyInviteLink}>Share invite link</button>}
+      </header>
+      {shareStatus && <p role="status" className="text-sm mb-4">{shareStatus}</p>}
+      {manualLink && <input aria-label="Invite link" readOnly value={manualLink}
+        onFocus={(event) => event.target.select()} className="field mb-4 w-full" />}
 
-        {trip.mode === "team" && (
-          <button
-            onClick={copyInviteLink}
-            className="self-start -mt-2 shrink-0 rounded-full bg-black/5 dark:bg-white/10 px-4 py-2.5 sm:py-2 text-xs font-medium text-ink dark:text-bone transition-all duration-300 ease-fluid active:scale-[0.98]"
-          >
-            Share invite link
-          </button>
-        )}
-
-        {shareStatus && <p role="status" className="text-sm">{shareStatus}</p>}
-        {manualLink && <input aria-label="Invite link" readOnly value={manualLink} onFocus={(event) => event.target.select()} className="w-full rounded-xl p-3 bg-black/5 dark:bg-white/10" />}
-
-        <ProgressBar percent={percent} raised={totalSaved} goal={trip.goalAmount} />
-
-        {me && (
-          <AddSavingsForm
-            onAdd={(amount, note) => addSavingsEntry(tripId, user, amount, note)}
-          />
-        )}
-
-        {trip.mode === "team" && (
-          <section id="members">
-            <h2 className="text-xs uppercase tracking-[0.15em] text-slate dark:text-bone/60 mb-2 transition-colors duration-300">
-              Who&apos;s saved what
-            </h2>
-            <div ref={listRef} className="flex flex-col gap-2">
-              {members.map((m) => (
-                <MemberCard key={m.uid} member={m} share={shares[m.uid]} />
-              ))}
-            </div>
+      <div className="trip-grid">
+        <div className="trip-column">
+          <section className="surface detail-panel" aria-labelledby="progress-heading">
+            <h2 id="progress-heading">Savings overview</h2>
+            <ProgressBar percent={percent} raised={totalSaved} goal={trip.goalAmount} />
+            <dl className="detail-stats">
+              <div><dt>Left to save</dt><dd>₹{remaining.toLocaleString("en-IN")}</dd></div>
+              <div><dt>Your contributions</dt><dd>₹{(me?.totalSaved ?? 0).toLocaleString("en-IN")}</dd></div>
+            </dl>
           </section>
-        )}
+          {me && <section className="surface detail-panel" aria-labelledby="add-heading">
+            <h2 id="add-heading">Add savings</h2>
+            <AddSavingsForm onAdd={(amount, note) => addSavingsEntry(tripId, user, amount, note)} />
+          </section>}
+          {trip.mode === "team" && <section id="members" className="surface detail-panel">
+            <h2>Members</h2>
+            <div ref={listRef} className="flex flex-col gap-2">
+              {members.map((member) => <MemberCard key={member.uid} member={member} share={shares[member.uid]} />)}
+            </div>
+          </section>}
+        </div>
 
-        <section id="log">
-          <h2 className="text-xs uppercase tracking-[0.15em] text-slate dark:text-bone/60 mb-2 transition-colors duration-300">Log</h2>
-          <div className="flex flex-col gap-1.5">
-            {log.map((entry) => (
-              <LogEntry
-                key={entry.id}
-                entry={entry}
-                isMine={entry.uid === user.uid}
-                onSave={(amount, note) =>
-                  updateSavingsEntry(tripId, entry.id, user.uid, amount, note)
-                }
-                onDelete={() => deleteSavingsEntry(tripId, entry.id, user.uid)}
-              />
-            ))}
+        <section id="log" className="surface detail-panel">
+          <h2>Savings activity</h2>
+          {trip.mode === "team" && <div className="filter-row" role="group" aria-label="Filter savings activity">
+            <button type="button" className="filter" aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everyone</button>
+            <button type="button" className="filter" aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>Only me</button>
+          </div>}
+          <div className="flex flex-col gap-2">
             {logLoading && <p role="status">Loading savings…</p>}
             {logError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{logError}</p>}
-            {!logLoading && !logError && log.length === 0 && (
-              <p className="text-xs text-slate dark:text-bone/60 transition-colors duration-300">No entries yet — be the first.</p>
+            {!logLoading && !logError && visibleEntries.length === 0 && (
+              <p className="muted text-sm">{log.length ? "You haven’t added any savings yet." : "No entries yet — be the first."}</p>
             )}
+            {visibleEntries.map((entry) => <LogEntry key={entry.id} entry={entry} isMine={entry.uid === user.uid}
+              onSave={(amount, note) => updateSavingsEntry(tripId, entry.id, user.uid, amount, note)}
+              onDelete={() => deleteSavingsEntry(tripId, entry.id, user.uid)} />)}
           </div>
         </section>
-      </main>
+      </div>
 
-      <nav
-        className="fixed bottom-0 inset-x-0 z-20 bg-white/90 dark:bg-panel/90 backdrop-blur border-t border-black/5 dark:border-white/10 transition-colors duration-300"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
-        <div className="max-w-lg mx-auto flex items-center justify-around px-4 py-2.5">
-          <Link href="/" className="flex flex-col items-center gap-1 text-ink dark:text-bone">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M4 11l8-7 8 7M6 10v9h12v-9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="text-[10px]">Home</span>
-          </Link>
-
-          {trip.mode === "team" && (
-            <a
-              href="#members"
-              className="flex flex-col items-center gap-1 text-slate dark:text-bone/60 hover:text-ink dark:hover:text-bone transition-colors duration-300"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M3 20c0-3 3-5 6-5s6 2 6 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <circle cx="17" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M15 14c2.8.3 5 2 5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-              <span className="text-[10px]">Members</span>
-            </a>
-          )}
-
-          <a
-            href="#log"
-            className="flex flex-col items-center gap-1 text-slate dark:text-bone/60 hover:text-ink dark:hover:text-bone transition-colors duration-300"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-            <span className="text-[10px]">Log</span>
-          </a>
-        </div>
-      </nav>
-
-      {celebrate && (
-        <Celebration
-          message={`₹${trip.goalAmount.toLocaleString("en-IN")} reached!`}
-          onClose={closeCelebration}
-        />
-      )}
-    </>
+      {celebrate && <Celebration message={`₹${trip.goalAmount.toLocaleString("en-IN")} reached!`} onClose={closeCelebration} />}
+    </main>
   );
 }

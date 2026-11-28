@@ -31,7 +31,7 @@ export default function AddSavingsForm({
   return (
     <form
       onSubmit={submit}
-      className="w-full rounded-2xl bg-white dark:bg-panel ring-1 ring-black/5 dark:ring-white/10 shadow-soft dark:shadow-soft-dark p-4 flex flex-col sm:flex-row sm:flex-wrap gap-3 transition-colors duration-300"
+      className="savings-form"
     >
       <input
         type="number"
@@ -43,7 +43,7 @@ export default function AddSavingsForm({
         placeholder="₹ amount saved"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        className="w-full sm:w-32 shrink-0 rounded-full bg-black/5 dark:bg-white/10 px-4 py-2.5 sm:py-2 text-base sm:text-sm text-ink dark:text-bone outline-none focus:ring-2 focus:ring-accent transition-colors duration-300"
+        className="field savings-amount"
         required
       />
       <input
@@ -53,12 +53,12 @@ export default function AddSavingsForm({
         placeholder="Note (optional)"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="w-full flex-1 min-w-0 rounded-full bg-black/5 dark:bg-white/10 px-4 py-2.5 sm:py-2 text-base sm:text-sm text-ink dark:text-bone outline-none focus:ring-2 focus:ring-accent transition-colors duration-300"
+        className="field savings-note"
       />
       <button
         type="submit"
         disabled={busy}
-        className="w-full sm:w-auto shrink-0 rounded-full bg-ink dark:bg-bone px-5 py-2.5 sm:py-2 text-sm font-medium text-bone dark:text-ink transition-all duration-300 ease-fluid active:scale-[0.98] disabled:opacity-50"
+        className="action"
       >
         {busy ? "Adding…" : "Add"}
       </button>
